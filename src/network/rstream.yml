@@ -1,0 +1,66 @@
+lang: Go
+homepage: https://rstream.io
+license: Apache-2.0
+
+desc:
+  cn: 通过出站隧道将本地服务发布到公网或仅供私有访问。命令行工具还提供 WebTTY 远程终端和供编程智能体使用的 MCP 服务器。
+  en: Outbound tunnels for public or private access to local services. The CLI includes WebTTY for remote terminal access and an MCP server for coding agents.
+
+x:
+  source: https://github.com/rstreamlabs/rstream-go
+  brew: rstreamlabs/rstream/rstream
+  npm: '@rstreamlabs/rstream-cli'
+
+rule:
+  (darwin|linux)/brew:
+    cmd: brew install rstreamlabs/rstream/rstream
+    reference: https://github.com/rstreamlabs/homebrew#install
+  /npm:
+    cmd: npm install -g --allow-scripts=@rstreamlabs/rstream-cli @rstreamlabs/rstream-cli
+    reference: https://rstream.io/download
+
+binlist:
+- rstream
+
+# complicated
+footprint:
+  behavior:
+    runtime:
+      type: [cli, tui]
+    network:
+      listen: internet
+      connect:
+        localhost: true
+        lan: true
+        internet: true
+    filesystem:
+      read:
+        desc:
+          cn: 读取连接配置。文件共享时读取指定的文件或目录。
+          en: Reads connection settings and files selected for sharing.
+        sensitive: ["~/.rstream/config.yaml"]
+      write:
+        desc:
+          cn: 保存连接配置和所选的上下文。
+          en: Saves connection settings and the selected context.
+        sensitive: ["~/.rstream/config.yaml"]
+  resource:
+    disk:
+      size:
+        install:
+          estimate: 37 MB
+          rating: 2
+          desc:
+            cn: macOS arm64 原生可执行文件约 37 MB
+            en: 37 MB for the native macOS arm64 executable
+      paths:
+        config: ["~/.rstream/config.yaml"]
+    memory:
+      idle:
+        estimate: 21 MB
+        desc:
+          cn: macOS arm64 上原生 MCP 服务器等待标准输入时的常驻内存
+          en: Resident memory of the native MCP server waiting on stdin on macOS arm64
+    cpu:
+      workload: [io, network]
+      processes: 1
